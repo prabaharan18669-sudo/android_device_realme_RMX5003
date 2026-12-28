@@ -37,19 +37,23 @@ jobs:
       - name: Checkout RMX5003 device tree
         uses: actions/checkout@v4
         with:
-          path: rmx5003_tree
+          path: device_tree
 
-      - name: Build vendor_boot.img
+      - name: Copy device tree into TWRP source
         run: |
           mkdir -p ~/twrp/device/realme
           rm -rf ~/twrp/device/realme/RMX5003
-          cp -r "$GITHUB_WORKSPACE/rmx5003_tree" ~/twrp/device/realme/RMX5003
+          cp -r "$GITHUB_WORKSPACE/device_tree" ~/twrp/device/realme/RMX5003
           ls -la ~/twrp/device/realme/RMX5003
+
+      - name: Build vendor_boot.img
+        run: |
           cd ~/twrp
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
           lunch twrp_RMX5003-eng
           mka vendorbootimage -j$(nproc --all)
+
 
       - name: Upload vendor_boot.img
         uses: actions/upload-artifact@v4
