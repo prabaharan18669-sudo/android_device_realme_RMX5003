@@ -49,11 +49,14 @@ jobs:
       - name: Build vendor_boot.img
         run: |
           cd ~/twrp
+          cp device/realme/RMX5003/prebuilt/dtb.img device/realme/RMX5003/prebuilt/mt6878.dtb
+          mkdir -p out/target/product/RMX5003/vendor_ramdisk
+          cp device/realme/RMX5003/prebuilt/dtb.img out/target/product/RMX5003/dtb.img
+          ls -lh out/target/product/RMX5003/dtb.img
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
           lunch twrp_RMX5003-eng
           mka vendorbootimage -j$(nproc --all)
-
 
       - name: Upload vendor_boot.img
         uses: actions/upload-artifact@v4
