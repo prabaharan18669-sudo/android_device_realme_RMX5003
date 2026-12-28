@@ -39,6 +39,9 @@ jobs:
 
       - name: Build vendor_boot.img
         run: |
+          mkdir -p ~/twrp/device/realme
+          rm -rf ~/twrp/device/realme/RMX5003
+          cp -r "$GITHUB_WORKSPACE/twrp/device/realme/RMX5003" ~/twrp/device/realme/RMX5003
           cd ~/twrp
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
