@@ -22,14 +22,16 @@ jobs:
           git config --global user.name "builder"
           git config --global user.email "builder@example.com"
           mkdir -p ~/bin
-          curl -s https://googleapis.com -o ~/bin/repo
+          REPO_DL="https:""//storage.googleapis"".com/git-repo-downloads/repo"
+          curl -fsSL "$REPO_DL" -o ~/bin/repo
           chmod a+x ~/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
 
       - name: Sync minimal TWRP 12.1 manifest
         run: |
           mkdir -p ~/twrp && cd ~/twrp
-          repo init --depth=1 -u https://github.com -b twrp-12.1
+          MANIFEST="https:""//github"".com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git"
+          repo init --depth=1 -u "$MANIFEST" -b twrp-12.1
           repo sync -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Checkout RMX5003 device tree
