@@ -58,8 +58,7 @@ jobs:
           for mod in oplus_hbp_core.ko oplus_ft3683g.ko gt9895.ko gt9896s.ko; do
             find "$MOD_DIR" -name "$mod" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \; || true
             if [ -f "$MOD_DIR/modules.dep" ]; then
-              (grep -E "(^|/)$mod:" "$MOD_DIR/modules.dep" || true) | cut -d: -f2 | tr " " "
-" | while read -r dep; do
+              (grep -E "(^|/)$mod:" "$MOD_DIR/modules.dep" || true) | cut -d: -f2 | tr " " "\n" | while read -r dep; do
                 [ -n "$dep" ] && find "$MOD_DIR" -name "$(basename "$dep")" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \; || true
               done
             fi
