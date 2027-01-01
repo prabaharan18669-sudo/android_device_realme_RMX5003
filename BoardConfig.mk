@@ -94,3 +94,8 @@ TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_INCLUDE_REPACKTOOLS := true
+
+# Touchscreen kernel modules (1360)
+TW_LOAD_VENDOR_BOOT_MODULES := true
+TW_LOAD_VENDOR_MODULES := "oplus_hbp_core.ko oplus_ft3683g.ko gt9895.ko gt9896s.ko"
+TW_LOAD_VENDOR_MODULES_EXCLUDE_GKI := true
