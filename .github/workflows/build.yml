@@ -49,7 +49,8 @@ jobs:
       - name: Extract 1360 touch kernel modules from vendor_dlkm
         run: |
           DT_DIR=~/twrp/device/realme/RMX5003
-          fsck.erofs --extract=/tmp/dlkm_1360 "$DT_DIR/prebuilt/vendor_dlkm_1360.img"
+                    mkdir -p /tmp/dlkm_1360
+          sudo mount -t erofs -o loop,ro "$DT_DIR/prebuilt/vendor_dlkm_1360.img" /tmp/dlkm_1360
           mkdir -p "$DT_DIR/recovery/root/vendor/lib/modules"
           MOD_DIR=$(find /tmp/dlkm_1360 -name "modules.dep" -exec dirname {} \; | head -n 1)
           for mod in oplus_hbp_core.ko oplus_ft3683g.ko gt9895.ko gt9896s.ko; do
