@@ -49,17 +49,23 @@ jobs:
       - name: Extract 1360 touch kernel modules from vendor_dlkm
         run: |
           DT_DIR=~/twrp/device/realme/RMX5003
-                    mkdir -p /tmp/dlkm_1360
+          mkdir -p /tmp/dlkm_1360
           sudo mount -t erofs -o loop,ro "$DT_DIR/prebuilt/vendor_dlkm_1360.img" /tmp/dlkm_1360
           mkdir -p "$DT_DIR/recovery/root/vendor/lib/modules"
-          MOD_DIR=$(find /tmp/dlkm_1360 -name "modules.dep" -exec dirname {} \; | head -n 1)
+          MOD_DIR=$(find /tmp/dlkm_1360 -name "modules.dep" -exec dirname {} \; | head -n 1 || true)
+          echo "MOD_DIR=$MOD_DIR"
+          [ -n "$MOD_DIR" ] || MOD_DIR=/tmp/dlkm_1360
           for mod in oplus_hbp_core.ko oplus_ft3683g.ko gt9895.ko gt9896s.ko; do
-            find "$MOD_DIR" -name "$mod" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \;
-            grep -E "(^|/)$mod:" "$MOD_DIR/modules.dep" | cut -d: -f2 | tr ' ' '\n' | while read -r dep; do
-              [ -n "$dep" ] && find "$MOD_DIR" -name "$(basename "$dep")" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \;
-            done
+            find "$MOD_DIR" -name "$mod" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \; || true
+            if [ -f "$MOD_DIR/modules.dep" ]; then
+              (grep -E "(^|/)$mod:" "$MOD_DIR/modules.dep" || true) | cut -d: -f2 | tr " " "
+" | while read -r dep; do
+                [ -n "$dep" ] && find "$MOD_DIR" -name "$(basename "$dep")" -exec cp -f {} "$DT_DIR/recovery/root/vendor/lib/modules/" \; || true
+              done
+            fi
           done
           cp -f "$MOD_DIR"/modules.* "$DT_DIR/recovery/root/vendor/lib/modules/" 2>/dev/null || true
+          sudo umount /tmp/dlkm_1360 || true
           rm -f "$DT_DIR/prebuilt/vendor_dlkm_1360.img"
           ls -lh "$DT_DIR/recovery/root/vendor/lib/modules/"
 
